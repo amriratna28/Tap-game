@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tokyo Neon Duel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090b19;color:#fff;font-family:system-ui, sans-serif;display:flex;justify-content:center;min-height:100vh}
+#game{width:min(100vw,900px);padding:12px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{font-size:clamp(20px,5vw,30px);margin:0;color:#ff8ac5;text-shadow:0 0 14px #ff2e9b}
+small{color:#b9c0dd}.arena{position:relative;border:2px solid #583c86;border-radius:18px;overflow:hidden;background:linear-gradient(#151b42 0%,#342052 58%,#17142c 59%,#090b19 100%);height:min(58vh,490px);min-height:330px}
+.city{position:absolute;inset:0;opacity:.6;background:repeating-linear-gradient(90deg,transparent 0 38px,#6e4d9b 39px 42px,transparent 43px 75px);clip-path:polygon(0 30%,8% 30%,8% 48%,17% 48%,17% 20%,28% 20%,28% 43%,39% 43%,39% 12%,50% 12%,50% 40%,61% 40%,61% 25%,73% 25%,73% 45%,84% 45%,84% 17%,100% 17%,100% 100%,0 100%)}
+.moon{position:absolute;right:12%;top:9%;width:66px;height:66px;border-radius:50%;background:#ffc6e5;box-shadow:0 0 35px #ff8ac5}
+.floor{position:absolute;bottom:0;height:28%;width:100%;background:linear-gradient(transparent,#171027 40%);border-top:2px solid #ff70bd}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:12px;z-index:4}
+.playerhud{width:42%;font-weight:700;text-shadow:0 2px 4px #000}.bar{height:13px;background:#34283f;border:1px solid #fff8;border-radius:9px;overflow:hidden;margin-top:4px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#ff3f8e,#ffb1d2);transition:width .2s}
+#enemybar .fill{background:linear-gradient(90deg,#48d7ff,#8c8aff)}
+.timer{font-size:24px;font-weight:900;color:#fff;text-align:center;text-shadow:0 0 12px #ff54b1}
+.fighter{position:absolute;bottom:17%;width:150px;height:220px;z-index:2;transition:transform .12s;filter:drop-shadow(0 12px 8px #0009)}
+#hero{left:13%}#rival{right:13%;transform:scaleX(-1)}
+.head{position:absolute;top:5px;left:48px;width:58px;height:62px;background:#f3c4a9;border-radius:48% 48% 45% 45%;border:2px solid #39243c}
+.hair{position:absolute;top:-9px;left:38px;width:78px;height:76px;background:#171426;border-radius:55% 55% 35% 35%;z-index:2;clip-path:polygon(0 0,100% 0,100% 100%,82% 73%,75% 100%,62% 72%,47% 100%,30% 70%,15% 100%,0 60%)}
+.fringe{position:absolute;top:1px;left:48px;width:58px;height:35px;background:#21152e;border-radius:50% 50% 35% 25%;z-index:3;clip-path:polygon(0 0,100% 0,88% 70%,68% 48%,50% 80%,32% 48%,10% 76%)}
+.eye{position:absolute;top:34px;left:62px;width:7px;height:4px;background:#30203a;border-radius:50%;z-index:4}.eye.e2{left:88px}
+.body{position:absolute;top:65px;left:35px;width:84px;height:104px;background:linear-gradient(100deg,#d91f69,#ff6ca7);border:2px solid #4b1b43;border-radius:24px 24px 14px 14px;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.belt{position:absolute;top:139px;left:35px;width:84px;height:10px;background:#f7d17d;z-index:2}
+.arm{position:absolute;top:78px;left:18px;width:24px;height:83px;background:#f3c4a9;border:2px solid #573044;border-radius:18px;transform:rotate(20deg);transform-origin:top}
+.arm.right{left:111px;transform:rotate(-42deg)}
+.leg{position:absolute;top:157px;left:48px;width:28px;height:63px;background:#28233d;border:2px solid #090a18;border-radius:10px}
+.leg.l2{left:83px}
+.glove{position:absolute;top:137px;left:14px;width:32px;height:28px;background:#ffb0d1;border-radius:12px;border:2px solid #612346}
+.name{position:absolute;bottom:-24px;width:100%;text-align:center;font-weight:800;color:#ffd4e8;text-shadow:0 2px 5px #000}
+#message{position:absolute;top:42%;width:100%;text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;color:#fff;text-shadow:0 0 16px #ff3b9b;z-index:5;pointer-events:none}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pad,.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+button{border:1px solid #a96bba;background:linear-gradient(145deg,#32224f,#171b39);color:#fff;border-radius:14px;padding:13px 8px;font-size:15px;font-weight:800;touch-action:manipulation;box-shadow:0 4px 0 #090914}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #090914;background:#69345f}
+.special{background:linear-gradient(145deg,#a51c67,#55245e);border-color:#ff8bc9}.fatal{background:linear-gradient(145deg,#9d2638,#42142c);border-color:#ff7188;box-shadow:0 4px 0 #190710}.fighter.damaged .body{background:linear-gradient(100deg,#342b54,#74658b)!important;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);filter:brightness(.72)}.fighter.damaged .belt{background:#777}.fighter.damaged:after{content:"✦";position:absolute;top:65px;left:102px;color:#ffe6a5;font-size:34px;text-shadow:0 0 12px #ff397f}.note{font-size:12px;color:#aeb4d1;text-align:center}
+@media(max-width:520px){.fighter{transform:scale(.82);transform-origin:bottom center}#rival{transform:scaleX(-1) scale(.82)}.controls{grid-template-columns:1fr}.arena{min-height:320px}}
+</style></head>
+<body><main id="game">
+<header><div><h1>TOKYO NEON DUEL</h1><small>Fashion fighter • 1 pemain vs CPU</small></div><button id="restart">↻ Ulang</button></header>
+<section class="arena" id="arena">
+<div class="city"></div><div class="moon"></div><div class="floor"></div>
+<div class="hud"><div class="playerhud">AKIRA<div class="bar"><div class="fill" id="hp1"></div></div></div><div class="timer" id="timer">60</div><div class="playerhud" id="enemybar" style="text-align:right">YUMI<div class="bar"><div class="fill" id="hp2"></div></div></div></div>
+<div id="hero" class="fighter"><div class="hair"></div><div class="fringe"></div><div class="head"></div><div class="eye"></div><div class="eye e2"></div><div class="body"></div><div class="belt"></div><div class="arm"></div><div class="arm right"></div><div class="glove"></div><div class="leg"></div><div class="leg l2"></div><div class="name">AKIRA</div></div>
+<div id="rival" class="fighter"><div class="hair" style="background:#5b1b39"></div><div class="fringe" style="background:#79204c"></div><div class="head"></div><div class="eye"></div><div class="eye e2"></div><div class="body" style="background:linear-gradient(100deg,#155e9a,#45bce7)"></div><div class="belt"></div><div class="arm"></div><div class="arm right"></div><div class="glove" style="background:#8de8ff"></div><div class="leg"></div><div class="leg l2"></div><div class="name">YUMI</div></div>
+<div id="message">DUEL DIMULAI!</div></section>
+<div class="controls"><div class="pad"><button data-act="left">◀ Mundur</button><button data-act="right">Maju ▶</button><button data-act="jump">⬆ Lompat</button><button data-act="block">🛡 Bertahan</button></div><div class="actions"><button data-act="punch">👊 Pukul</button><button data-act="kick">🦵 Tendang</button><button class="special" data-act="special">✨ Serangan spesial</button><button class="fatal" data-act="fatality">☠ FINISHER</button><button data-act="taunt">💃 Gaya</button></div></div>
+<div class="note">Sentuh tombol untuk bermain. Di komputer: A/D bergerak, W lompat, J pukul, K tendang, L spesial, S bertahan.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let p=100,e=100,t=60,ended=false,blocking=false,px=13,ex=68;
+function bars(){$('hp1').style.width=p+'%';$('hp2').style.width=e+'%'}
+function say(s){$('message').textContent=s;clearTimeout(say.tm);say.tm=setTimeout(()=>{if(!ended)$('message').textContent=''},850)}
+function pos(){$('hero').style.left=px+'%';$('rival').style.right=(100-ex-15)+'%'}
+function finish(){ended=true;clearInterval(clock);say(p===e?'WAKTU HABIS!':p>e?'AKIRA MENANG!':'YUMI MENANG!');}
+function act(a){if(ended)return;let d=Math.abs(px-ex);
+if(a==='left')px=Math.max(2,px-4);if(a==='right')px=Math.min(75,px+4);
+if(a==='jump'){let h=$('hero');h.style.bottom='34%';setTimeout(()=>h.style.bottom='17%',300);say('HOP!')}
+if(a==='block'){blocking=true;say('GUARD!');setTimeout(()=>blocking=false,700)}
+if(a==='taunt'){say('POSE KEREN!');$('hero').style.transform='rotate(-8deg)';setTimeout(()=>$('hero').style.transform='',350)}
+if(['punch','kick','special','fatality'].includes(a)){if(d<35){let damage=a==='fatality'?40:a==='special'?24:a==='kick'?14:10;e=Math.max(0,e-damage);if(a==='fatality'){$('rival').classList.add('damaged');say('☠ NEON FINISHER! Kostum rusak, tetap tertutup!')}else say(a==='special'?'NEON BURST!':a==='kick'?'HIGH KICK!':'JAB!');$('rival').style.transform='scaleX(-1) translateX(22px)';setTimeout(()=>$('rival').style.transform='scaleX(-1)',180)}else say('Terlalu jauh!')}
+bars();pos();if(e<=0)finish()}
+document.querySelectorAll('[data-act]').forEach(b=>{let a=b.dataset.act;b.addEventListener('pointerdown',ev=>{ev.preventDefault();act(a)})});
+document.addEventListener('keydown',ev=>{let m={a:'left',d:'right',w:'jump',s:'block',j:'punch',k:'kick',l:'special'};if(m[ev.key.toLowerCase()])act(m[ev.key.toLowerCase()])});
+function reset(){p=100;e=100;t=60;ended=false;px=13;ex=68;$('rival').classList.remove('damaged');bars();pos();$('timer').textContent=t;$('message').textContent='DUEL DIMULAI!';clearInterval(clock);clock=setInterval(()=>{if(ended)return;t--;$('timer').textContent=t;if(Math.random()<.72){if(Math.abs(px-ex)<38){if(!blocking)p=Math.max(0,p-(Math.random()<.5?5:8));say(blocking?'BLOCK BERHASIL!':'YUMI MENYERANG!')}else ex=Math.max(25,ex-2)}bars();if(p<=0||t<=0)finish()},1000)}
+$('restart').onclick=reset;let clock;reset();
+</script></body></html>
